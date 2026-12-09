@@ -11,6 +11,7 @@ import calendar
 import datetime as dt
 import hashlib
 import json
+import re
 import warnings
 from uuid import UUID
 
@@ -937,6 +938,12 @@ def _post_di_tappa(cfg: Config, day: dt.date, leg, senza_meta: bool) -> PostDraf
                                "Tappa {stage}").format(stage=numero)
     else:
         titolo_tappa = leg.leg or leg.format
+
+    # I tavoli Limited hanno risultati distinti: la slide deve dire quale
+    # tavolo rappresenta, anche quando il titolo mostra solo "Tappa 7".
+    tavolo = re.search(r"\bTAV\.?\s*([A-Z0-9]+)\b", leg.leg, re.IGNORECASE)
+    if tavolo:
+        titolo_tappa += f" · TAV. {tavolo.group(1).upper()}"
 
     # Il meta occupa una slide, quindi i risultati ne hanno una in meno.
     meta = None if senza_meta else _card_meta(cfg, leg, kicker, fmt_date(day))
